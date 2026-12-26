@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --paper:#F2F0EB; --paper2:#E6E3DC; --ink:#14171B; --muted:#6A6F76;
+  --paper:#F2F0EB; --paper2:#E6E3DC; --ink:#14171B; --muted:#5E636A;
   --acc:#E2542A; --acc2:#C4441F; --steel:#1A1E23; --steel2:#242A31;
   --line:rgba(20,23,27,.14); --line-d:rgba(242,240,235,.16);
   --sans:"Inter",-apple-system,"Segoe UI",Arial,sans-serif;
@@ -77,6 +77,11 @@ h1,h2,h3,.disp{font-family:var(--disp);font-weight:600;letter-spacing:-.01em;lin
   padding:12px 0;border-bottom:1px solid var(--line-d);display:flex;justify-content:space-between;align-items:baseline}
 .mob a span{font-family:var(--mono);font-size:10px;color:var(--acc);letter-spacing:.14em}
 .mob .mob-foot{margin-top:auto;font-family:var(--mono);font-size:11px;color:rgba(242,240,235,.5)}
+body.menu-open .top .burger{border-color:rgba(242,240,235,.4)}
+body.menu-open .top .burger i{background:var(--paper)}
+body.menu-open .top .brand{color:var(--paper)}
+body.menu-open .top .brand small{color:rgba(242,240,235,.65)}
+body.menu-open{overflow:hidden}
 
 /* ---------- HERO ---------- */
 .hero{padding:clamp(104px,13vw,150px) 0 0;position:relative;overflow:hidden}
@@ -1218,20 +1223,23 @@ input[type=range]::-moz-range-track{height:2px;background:rgba(242,240,235,.22);
   /* burger */
   var burger = document.getElementById('burger');
   var mob = document.getElementById('mob');
-  burger.addEventListener('click', function(){
-    var open = mob.classList.toggle('open');
+  function setMob(open){
+    mob.classList.toggle('open', open);
     burger.classList.toggle('on', open);
     burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
     mob.setAttribute('aria-hidden', open ? 'false' : 'true');
+    document.body.classList.toggle('menu-open', open);
     document.body.style.overflow = open ? 'hidden' : '';
+  }
+  burger.addEventListener('click', function(){
+    setMob(!mob.classList.contains('open'));
   });
   mob.querySelectorAll('a').forEach(function(a){
-    a.addEventListener('click', function(){
-      mob.classList.remove('open');
-      burger.classList.remove('on');
-      burger.setAttribute('aria-expanded','false');
-      document.body.style.overflow = '';
-    });
+    a.addEventListener('click', function(){ setMob(false); });
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && mob.classList.contains('open')) { setMob(false); burger.focus(); }
   });
 
   /* 3D hero */
